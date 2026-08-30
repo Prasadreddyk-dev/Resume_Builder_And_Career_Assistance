@@ -1,5 +1,5 @@
 import React from 'react';
-import { ResumeContent, StylingConfig } from '../types/resume';
+import type { ResumeContent, StylingConfig } from '../types/resume';
 import { ExecutiveTemplate } from './ExecutiveTemplate';
 import { MinimalistTemplate } from './MinimalistTemplate';
 import { TechTemplate } from './TechTemplate';

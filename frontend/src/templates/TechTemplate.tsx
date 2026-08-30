@@ -1,5 +1,5 @@
 import React from 'react';
-import { ResumeContent, StylingConfig } from '../types/resume';
+import type { ResumeContent, StylingConfig } from '../types/resume';
 import { Mail, Phone, MapPin, Globe, Code, Award, GraduationCap, Briefcase } from 'lucide-react';
 
 interface TemplateProps {
@@ -8,7 +8,7 @@ interface TemplateProps {
 }
 
 export const TechTemplate: React.FC<TemplateProps> = ({ content, styling }) => {
-  const { personalInfo, summary, experience, education, skills, projects, certifications, customSections } = content;
+  const { personalInfo, summary, experience, education, skills, projects, certifications } = content;
   const primaryColor = styling.primaryColor || '#0d9488'; // Teal default
 
   return (

@@ -33,28 +33,28 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ setActiv
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-2xl shadow-2xl backdrop-blur-xl transition-all">
+    <div className="py-12 flex items-center justify-center px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-3xl shadow-xl transition-all">
         <button
           onClick={() => setActiveTab('login')}
           className="inline-flex items-center space-x-2 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4 shrink-0" />
           <span>Back to Sign In</span>
         </button>
 
         <div className="text-center">
-          <div className="w-12 h-12 rounded-xl bg-purple-600/10 border border-purple-500/20 text-purple-500 flex items-center justify-center mx-auto mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-purple-600/10 border border-purple-500/20 text-purple-500 flex items-center justify-center mx-auto mb-3 shrink-0">
             <KeyRound className="w-6 h-6" />
           </div>
           <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Reset Password</h2>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
             Enter your email address and we'll send you a link to reset your account password.
           </p>
         </div>
 
         {submitted ? (
-          <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 rounded-xl text-center">
+          <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 rounded-2xl text-center">
             <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
               Reset instructions sent!
             </p>
@@ -67,7 +67,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ setActiv
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email Address</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none shrink-0" />
                 <input
                   type="email"
                   required

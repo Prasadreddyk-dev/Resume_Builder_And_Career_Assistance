@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Sparkles, ShieldCheck, Zap, ArrowRight, Layers, CheckCircle } from 'lucide-react';
+import { Sparkles, ShieldCheck, Zap, ArrowRight, Layers } from 'lucide-react';
 
 interface LandingPageProps {
   setActiveTab: (tab: string) => void;

@@ -1,6 +1,6 @@
 import React from 'react';
-import { ResumeContent, StylingConfig } from '../types/resume';
-import { Mail, Phone, MapPin, Globe, Linkedin, Github } from 'lucide-react';
+import type { ResumeContent, StylingConfig } from '../types/resume';
+import { Mail, Phone, MapPin, Globe } from 'lucide-react';
 
 interface TemplateProps {
   content: ResumeContent;
@@ -55,13 +55,13 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, styling })
           )}
           {personalInfo.linkedin && (
             <span className="flex items-center space-x-1">
-              <Linkedin className="w-3.5 h-3.5 text-slate-400" />
+              <Globe className="w-3.5 h-3.5 text-slate-400" />
               <span>LinkedIn</span>
             </span>
           )}
           {personalInfo.github && (
             <span className="flex items-center space-x-1">
-              <Github className="w-3.5 h-3.5 text-slate-400" />
+              <Globe className="w-3.5 h-3.5 text-slate-400" />
               <span>GitHub</span>
             </span>
           )}

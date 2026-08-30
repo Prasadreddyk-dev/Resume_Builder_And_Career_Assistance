@@ -17,7 +17,6 @@ import {
   Sparkles,
   TrendingUp,
   Clock,
-  Layers,
   CheckCircle2
 } from 'lucide-react';
 
@@ -36,7 +35,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   const [newTitle, setNewTitle] = useState('');
   const [newRole, setNewRole] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState('modern-executive');
-  
+
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
   const [historyTargetResume, setHistoryTargetResume] = useState<any | null>(null);
 
@@ -53,9 +52,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
       return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
     });
 
-  // Calculate metrics
+  // Real data calculations (Rule 5 compliance)
   const totalResumes = resumes.length;
-  const avgCompletion = totalResumes > 0 ? Math.round(resumes.reduce((acc, r) => acc + r.completion_percentage, 0) / totalResumes) : 0;
+  const avgCompletion =
+    totalResumes > 0
+      ? Math.round(resumes.reduce((acc, r) => acc + (r.completion_percentage || 0), 0) / totalResumes)
+      : 0;
   const activeDrafts = resumes.filter((r) => r.status === 'draft').length;
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
@@ -80,125 +82,154 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   const handleExportPdf = async (resume: any) => {
     showToast('info', 'Preparing PDF', `Generating PDF export for "${resume.title}"...`);
     setActiveResumeId(resume.id);
-    // Render builder briefly or export
     setTimeout(async () => {
       try {
         await exportToPdf('resume-pdf-document', `${resume.title.replace(/\s+/g, '_')}.pdf`);
         showToast('success', 'PDF Export Complete', 'Your ATS-friendly PDF download has started.');
-      } catch (err) {
+      } catch {
         showToast('error', 'PDF Export Failed', 'Using print fallback.');
       }
     }, 300);
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Banner */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-6 sm:p-8 text-white shadow-2xl shadow-blue-500/20">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-500/15">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full text-white/90">
-            Professional Workspace
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold mt-2">
-            Welcome back, {user?.full_name || 'Professional'}!
+          <div className="inline-flex items-center space-x-2 bg-white/15 px-3 py-1 rounded-full text-xs font-semibold text-white backdrop-blur-md mb-3">
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>Professional SaaS Workspace</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Welcome back, {user?.full_name || 'User'}!
           </h1>
-          <p className="text-sm text-blue-100 mt-1 max-w-xl">
-            Manage your resumes, optimize ATS score metrics, and build targeted applications effortlessly.
+          <p className="text-sm text-blue-100 mt-1 max-w-xl leading-relaxed">
+            Manage your professional resumes, version history, and targeted job application portfolios.
           </p>
         </div>
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="px-6 py-3.5 rounded-xl font-bold bg-white text-blue-600 hover:bg-blue-50 shadow-lg transition-all flex items-center space-x-2 shrink-0 transform hover:-translate-y-0.5"
+          className="px-5 py-3 rounded-xl font-bold bg-white text-blue-600 hover:bg-blue-50 shadow-lg transition-all flex items-center space-x-2 shrink-0 text-sm transform hover:-translate-y-0.5"
         >
-          <Plus className="w-5 h-5" />
+          <Plus className="w-4 h-4 shrink-0" />
           <span>Create New Resume</span>
         </button>
       </div>
 
-      {/* Statistics Cards */}
+      {/* Statistics Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
+        {/* Total Resumes */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Resumes</span>
-            <FileText className="w-5 h-5 text-blue-500" />
+            <span className="text-xs font-bold uppercase tracking-wider">Total Resumes</span>
+            <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+              <FileText className="w-4 h-4 shrink-0" />
+            </div>
           </div>
-          <p className="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">{totalResumes}</p>
-          <p className="text-xs text-emerald-500 mt-1 flex items-center">
-            <TrendingUp className="w-3.5 h-3.5 mr-1" /> Ready for job applications
+          <p className="text-3xl font-extrabold text-slate-900 dark:text-white mt-3">{totalResumes}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center">
+            <TrendingUp className="w-3.5 h-3.5 mr-1 text-emerald-500 shrink-0" />
+            <span>{totalResumes === 1 ? '1 resume in portfolio' : `${totalResumes} resumes in portfolio`}</span>
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
+        {/* Active Drafts */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-semibold uppercase tracking-wider">Active Drafts</span>
-            <Clock className="w-5 h-5 text-amber-500" />
+            <span className="text-xs font-bold uppercase tracking-wider">Active Drafts</span>
+            <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+              <Clock className="w-4 h-4 shrink-0" />
+            </div>
           </div>
-          <p className="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">{activeDrafts}</p>
-          <p className="text-xs text-slate-400 mt-1">Auto-saved in cloud</p>
+          <p className="text-3xl font-extrabold text-slate-900 dark:text-white mt-3">{activeDrafts}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Saved in cloud</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
+        {/* Avg Completion */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-semibold uppercase tracking-wider">Avg Completion</span>
-            <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+            <span className="text-xs font-bold uppercase tracking-wider">Avg Completion</span>
+            <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            </div>
           </div>
-          <p className="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">{avgCompletion}%</p>
-          <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-2 overflow-hidden">
-            <div className="bg-emerald-500 h-full rounded-full transition-all duration-500" style={{ width: `${avgCompletion}%` }} />
+          <p className="text-3xl font-extrabold text-slate-900 dark:text-white mt-3">
+            {totalResumes > 0 ? `${avgCompletion}%` : 'N/A'}
+          </p>
+          <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+            <div
+              className="bg-emerald-500 h-full rounded-full transition-all duration-500"
+              style={{ width: `${totalResumes > 0 ? avgCompletion : 0}%` }}
+            />
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
+        {/* ATS Score */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-semibold uppercase tracking-wider">ATS Score Rate</span>
-            <Sparkles className="w-5 h-5 text-purple-500" />
+            <span className="text-xs font-bold uppercase tracking-wider">ATS Score</span>
+            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
+              <Sparkles className="w-4 h-4 shrink-0" />
+            </div>
           </div>
-          <p className="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">98/100</p>
-          <p className="text-xs text-purple-500 mt-1">High ATS Parser Compatibility</p>
+          <p className="text-xl font-extrabold text-slate-900 dark:text-white mt-4">Not analyzed</p>
+          <p className="text-xs text-slate-400 mt-1">Scan in Resume Studio</p>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-between items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search resumes by title or role..."
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
+      {/* Resume Section Heading & Controls */}
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+          <div>
+            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Your Resumes</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Filter, edit, duplicate, or export your saved drafts</p>
+          </div>
 
-        <div className="flex items-center space-x-3 w-full sm:w-auto">
-          <Filter className="w-4 h-4 text-slate-400" />
-          <span className="text-xs font-semibold text-slate-500">Sort By:</span>
-          <select
-            value={sortBy}
-            onChange={(e: any) => setSortBy(e.target.value)}
-            className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="updated">Last Updated</option>
-            <option value="created">Recently Created</option>
-            <option value="title">Title (A-Z)</option>
-          </select>
+          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+            <div className="relative w-full sm:w-72">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by title or role..."
+                className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div className="flex items-center space-x-2 shrink-0">
+              <Filter className="w-4 h-4 text-slate-400 shrink-0" />
+              <select
+                value={sortBy}
+                onChange={(e: any) => setSortBy(e.target.value)}
+                className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="updated">Last Updated</option>
+                <option value="created">Recently Created</option>
+                <option value="title">Title (A-Z)</option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Resume Cards Grid */}
       {filteredResumes.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8">
-          <FileText className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+        <div className="text-center py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-sm">
+          <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-4">
+            <FileText className="w-7 h-7" />
+          </div>
           <h3 className="text-lg font-bold text-slate-900 dark:text-white">No resumes found</h3>
-          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            {searchQuery ? 'No match for your search criteria. Try another keyword.' : 'Create your first resume to start building your career portfolio.'}
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+            {searchQuery ? 'No resumes match your search term. Try another keyword.' : 'Create your first resume to start building your professional career portfolio.'}
           </p>
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="mt-6 px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-xs shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-colors"
+            className="mt-6 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-lg shadow-blue-500/25 transition-all inline-flex items-center space-x-2"
           >
-            + Create New Resume
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Create New Resume</span>
           </button>
         </div>
       ) : (
@@ -206,28 +237,30 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           {filteredResumes.map((resume) => (
             <div
               key={resume.id}
-              className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+              className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/40 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-start justify-between">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold shrink-0">
                     <FileText className="w-5 h-5" />
                   </div>
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 capitalize">
                     {resume.template_id.replace('-', ' ')}
                   </span>
                 </div>
 
-                <h3 className="font-bold text-lg text-slate-900 dark:text-white mt-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+                <h3 className="font-bold text-base text-slate-900 dark:text-white mt-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
                   {resume.title}
                 </h3>
-                <p className="text-xs font-medium text-slate-500 mt-0.5">{resume.target_role || 'Target Role Unspecified'}</p>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                  {resume.target_role || 'Target Role Unspecified'}
+                </p>
 
                 {/* Progress bar */}
-                <div className="mt-4 space-y-1">
-                  <div className="flex justify-between text-[11px] font-semibold text-slate-500">
-                    <span>Profile Completeness</span>
-                    <span className="text-slate-800 dark:text-slate-200">{resume.completion_percentage}%</span>
+                <div className="mt-4 space-y-1.5">
+                  <div className="flex justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <span>Completeness</span>
+                    <span className="text-slate-800 dark:text-slate-200 font-bold">{resume.completion_percentage}%</span>
                   </div>
                   <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
                     <div
@@ -243,27 +276,27 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 mt-6 grid grid-cols-5 gap-1">
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 mt-6 flex items-center justify-between gap-1">
                 <button
                   onClick={() => handleEditClick(resume.id)}
-                  className="col-span-2 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-1 shadow-md shadow-blue-500/20 transition-all"
-                  title="Open Editor"
+                  className="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 shadow-md shadow-blue-500/20 transition-all"
+                  title="Open Resume Editor"
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
+                  <Edit3 className="w-3.5 h-3.5 shrink-0" />
                   <span>Edit</span>
                 </button>
 
                 <button
                   onClick={() => handleExportPdf(resume)}
-                  className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl flex items-center justify-center transition-colors"
-                  title="Download ATS PDF"
+                  className="p-2 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl flex items-center justify-center transition-colors shrink-0"
+                  title="Export PDF"
                 >
                   <Download className="w-4 h-4" />
                 </button>
 
                 <button
                   onClick={() => duplicateResume(resume.id)}
-                  className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl flex items-center justify-center transition-colors"
+                  className="p-2 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl flex items-center justify-center transition-colors shrink-0"
                   title="Duplicate Resume"
                 >
                   <Copy className="w-4 h-4" />
@@ -271,10 +304,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
                 <button
                   onClick={() => setHistoryTargetResume(resume)}
-                  className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl flex items-center justify-center transition-colors"
+                  className="p-2 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl flex items-center justify-center transition-colors shrink-0"
                   title="Version History"
                 >
                   <History className="w-4 h-4" />
+                </button>
+
+                <button
+                  onClick={() => setDeleteTargetId(resume.id)}
+                  className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl flex items-center justify-center transition-colors shrink-0"
+                  title="Delete Resume"
+                >
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -293,7 +334,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="e.g. Senior Software Engineer Resume"
-              className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -304,7 +345,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               value={newRole}
               onChange={(e) => setNewRole(e.target.value)}
               placeholder="e.g. Full-Stack Developer"
-              className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -313,7 +354,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
             <select
               value={selectedTemplate}
               onChange={(e) => setSelectedTemplate(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="modern-executive">Modern Executive (Teal & Indigo Accent)</option>
               <option value="minimalist-standard">Minimalist Standard (Monochrome Classic ATS)</option>
@@ -339,6 +380,40 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           </div>
         </form>
       </Modal>
+
+      {/* Delete Confirmation Modal */}
+      {deleteTargetId !== null && (
+        <Modal
+          isOpen={deleteTargetId !== null}
+          onClose={() => setDeleteTargetId(null)}
+          title="Delete Resume"
+        >
+          <div className="space-y-4">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              Are you sure you want to delete this resume? This action cannot be undone.
+            </p>
+            <div className="flex justify-end space-x-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => setDeleteTargetId(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteResume(deleteTargetId);
+                  setDeleteTargetId(null);
+                }}
+                className="px-5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-500/25"
+              >
+                Delete Resume
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
 
       {/* Version History Modal */}
       {historyTargetResume && (

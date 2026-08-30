@@ -1,5 +1,5 @@
 import React from 'react';
-import { ResumeContent, StylingConfig } from '../types/resume';
+import type { ResumeContent, StylingConfig } from '../types/resume';
 
 interface TemplateProps {
   content: ResumeContent;
@@ -7,7 +7,7 @@ interface TemplateProps {
 }
 
 export const ClassicTemplate: React.FC<TemplateProps> = ({ content, styling }) => {
-  const { personalInfo, summary, experience, education, skills, projects, certifications, customSections, sectionOrder } = content;
+  const { personalInfo, summary, experience, education, skills, certifications, sectionOrder } = content;
   const primaryColor = styling.primaryColor || '#92400e'; // Warm corporate amber/gold accent
 
   return (

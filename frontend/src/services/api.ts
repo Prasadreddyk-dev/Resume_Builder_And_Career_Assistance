@@ -1,6 +1,6 @@
-import { User, UserProfile, Resume, ResumeVersion, TemplateInfo } from '../types/resume';
+import type { User, UserProfile, Resume, ResumeVersion, TemplateInfo } from '../types/resume';
 
-const API_BASE_URL = 'http://localhost:8000/api/v1';
+const API_BASE_URL = 'http://127.0.0.1:8000/api/v1';
 
 class ApiService {
   private token: string | null = localStorage.getItem('auth_token');
@@ -46,6 +46,9 @@ class ApiService {
     try {
       const response = await fetch(url, { ...options, headers });
       if (!response.ok) {
+        if (response.status === 401) {
+          this.setToken(null);
+        }
         const errorData = await response.json().catch(() => ({ detail: 'An error occurred' }));
         const errorMessage = this.parseError(errorData, `HTTP ${response.status}: ${response.statusText}`);
         throw new Error(errorMessage);

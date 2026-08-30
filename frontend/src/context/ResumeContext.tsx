@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { Resume, ResumeContent, StylingConfig, ResumeVersion } from '../types/resume';
+import type { Resume, ResumeContent, StylingConfig, ResumeVersion } from '../types/resume';
 import { api } from '../services/api';
 import { useToast } from './ToastContext';
 
@@ -157,26 +157,24 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [loading, setLoading] = useState<boolean>(false);
   const { showToast } = useToast();
 
-  const fetchResumes = async () => {
+  const fetchResumes = useCallback(async () => {
     setLoading(true);
     try {
       const data = await api.getResumes();
       if (data && data.length > 0) {
         setResumes(data);
-        if (!activeResume) {
-          setActiveResume(data[0]);
-        }
+        setActiveResume((prev) => prev || data[0]);
       }
-    } catch (err) {
+    } catch {
       console.warn('Backend resumes fetch failed, utilizing local state');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchResumes();
-  }, []);
+  }, [fetchResumes]);
 
   const setActiveResumeId = (id: number | null) => {
     if (!id) {
@@ -196,7 +194,7 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setActiveResume(newResume);
       showToast('success', 'Resume Created', `"${title}" is ready for editing.`);
       return newResume;
-    } catch (err) {
+    } catch {
       // Local fallback resume creation
       const localResume: Resume = {
         id: Date.now(),
@@ -231,7 +229,7 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           styling: updatedResume.styling,
         });
         setSaveStatus('saved');
-      } catch (err) {
+      } catch {
         setSaveStatus('saved'); // Local state saved
       }
     }, 1000);
@@ -271,7 +269,7 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const updateResumeMeta = async (id: number, data: Partial<Resume>) => {
     try {
       await api.updateResume(id, data);
-    } catch (err) {
+    } catch {
       console.warn('API update meta fallback');
     }
     setResumes((prev) =>
@@ -285,7 +283,7 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const deleteResume = async (id: number) => {
     try {
       await api.deleteResume(id);
-    } catch (err) {
+    } catch {
       console.warn('Delete resume offline fallback');
     }
     setResumes((prev) => prev.filter((r) => r.id !== id));
@@ -302,7 +300,7 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setResumes((prev) => [copy, ...prev]);
       showToast('success', 'Resume Duplicated', `Created "${copy.title}"`);
       return copy;
-    } catch (err) {
+    } catch {
       const target = resumes.find((r) => r.id === id);
       const copy: Resume = {
         ...(target || DEFAULT_RESUME),
@@ -326,7 +324,7 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setActiveResume(updated);
       setResumes((prev) => prev.map((r) => (r.id === activeResume.id ? updated : r)));
       showToast('success', 'Version Saved', `Snapshot "${versionName}" created.`);
-    } catch (err) {
+    } catch {
       const localVersion: ResumeVersion = {
         id: Date.now(),
         resume_id: activeResume.id,
@@ -350,7 +348,7 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setActiveResume(restored);
       setResumes((prev) => prev.map((r) => (r.id === restored.id ? restored : r)));
       showToast('success', 'Version Restored', 'Resume content reverted to selected version.');
-    } catch (err) {
+    } catch {
       const targetVersion = activeResume.versions?.find((v) => v.id === versionId);
       if (targetVersion) {
         const updated: Resume = {
