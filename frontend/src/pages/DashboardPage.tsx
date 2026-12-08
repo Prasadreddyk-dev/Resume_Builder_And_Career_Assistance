@@ -17,7 +17,11 @@ import {
   Sparkles,
   TrendingUp,
   Clock,
-  CheckCircle2
+  CheckCircle2,
+  SearchCheck,
+  BrainCircuit,
+  Bot,
+  ArrowRight
 } from 'lucide-react';
 
 interface DashboardPageProps {
@@ -34,7 +38,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newRole, setNewRole] = useState('');
-  const [selectedTemplate, setSelectedTemplate] = useState('modern-executive');
+  const [selectedTemplate, setSelectedTemplate] = useState('ats-minimal');
 
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
   const [historyTargetResume, setHistoryTargetResume] = useState<any | null>(null);
@@ -108,13 +112,29 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
             Manage your professional resumes, version history, and targeted job application portfolios.
           </p>
         </div>
-        <button
-          onClick={() => setIsCreateModalOpen(true)}
-          className="px-5 py-3 rounded-xl font-bold bg-white text-blue-600 hover:bg-blue-50 shadow-lg transition-all flex items-center space-x-2 shrink-0 text-sm transform hover:-translate-y-0.5"
-        >
-          <Plus className="w-4 h-4 shrink-0" />
-          <span>Create New Resume</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            onClick={() => setActiveTab('assistant')}
+            className="px-4 py-3 rounded-xl font-bold bg-white/20 hover:bg-white/30 text-white backdrop-blur-md transition-all flex items-center space-x-2 text-sm"
+          >
+            <Bot className="w-4 h-4 shrink-0 text-cyan-300" />
+            <span>AI Career Assistant</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('interview')}
+            className="px-4 py-3 rounded-xl font-bold bg-white/20 hover:bg-white/30 text-white backdrop-blur-md transition-all flex items-center space-x-2 text-sm"
+          >
+            <BrainCircuit className="w-4 h-4 shrink-0 text-amber-300" />
+            <span>AI Interview Prep</span>
+          </button>
+          <button
+            onClick={() => setIsCreateModalOpen(true)}
+            className="px-5 py-3 rounded-xl font-bold bg-white text-blue-600 hover:bg-blue-50 shadow-lg transition-all flex items-center space-x-2 shrink-0 text-sm transform hover:-translate-y-0.5"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Create New Resume</span>
+          </button>
+        </div>
       </div>
 
       {/* Statistics Cards Grid */}
@@ -166,15 +186,50 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         </div>
 
         {/* ATS Score */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+        <div
+          onClick={() => setActiveTab('ats')}
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all cursor-pointer group"
+        >
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-xs font-bold uppercase tracking-wider">ATS Score</span>
-            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
-              <Sparkles className="w-4 h-4 shrink-0" />
+            <span className="text-xs font-bold uppercase tracking-wider group-hover:text-blue-600 transition-colors">ATS Checker</span>
+            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
+              <SearchCheck className="w-4 h-4 shrink-0" />
             </div>
           </div>
-          <p className="text-xl font-extrabold text-slate-900 dark:text-white mt-4">Not analyzed</p>
-          <p className="text-xs text-slate-400 mt-1">Scan in Resume Studio</p>
+          <p className="text-lg font-extrabold text-slate-900 dark:text-white mt-4 group-hover:text-blue-600 transition-colors flex items-center justify-between">
+            <span>Score Resume</span>
+            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 underline">Check Now →</span>
+          </p>
+          <p className="text-xs text-slate-400 mt-1">Match vs Job Descriptions</p>
+        </div>
+      </div>
+
+      {/* AI Career Assistant Feature Banner */}
+      <div className="bg-gradient-to-r from-blue-900/10 via-indigo-900/10 to-purple-900/10 dark:from-blue-950/40 dark:via-indigo-950/40 dark:to-purple-950/40 border border-blue-500/20 dark:border-indigo-500/30 rounded-2xl p-5 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="flex items-start sm:items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/20">
+            <Bot className="w-6 h-6" />
+          </div>
+          <div>
+            <h3 className="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              AI Career Assistant
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                2 Specialized Modes
+              </span>
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 max-w-xl">
+              Get instant answers on ATS formatting, skill roadmaps, company interview loops, and technical or HR behavioral questions.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <button
+            onClick={() => setActiveTab('assistant')}
+            className="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-1.5"
+          >
+            <span>Open AI Career Assistant</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
@@ -287,6 +342,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                 </button>
 
                 <button
+                  onClick={() => {
+                    setActiveResumeId(resume.id);
+                    setActiveTab('ats');
+                  }}
+                  className="p-2 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-xl flex items-center justify-center transition-colors shrink-0"
+                  title="Check ATS Score"
+                >
+                  <SearchCheck className="w-4 h-4" />
+                </button>
+
+                <button
                   onClick={() => handleExportPdf(resume)}
                   className="p-2 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl flex items-center justify-center transition-colors shrink-0"
                   title="Export PDF"
@@ -356,10 +422,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               onChange={(e) => setSelectedTemplate(e.target.value)}
               className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="modern-executive">Modern Executive (Teal & Indigo Accent)</option>
-              <option value="minimalist-standard">Minimalist Standard (Monochrome Classic ATS)</option>
-              <option value="creative-tech">Creative Tech (Two-Column Badge Layout)</option>
-              <option value="corporate-classic">Corporate Classic (Serif Header Layout)</option>
+              <option value="ats-minimal">ATS Minimal (100% Parser Compatibility)</option>
+              <option value="modern-professional">Modern Professional (Subtle Corporate Hierarchy)</option>
+              <option value="executive">Executive (Senior Leadership Banner)</option>
+              <option value="tech-professional">Tech Professional (Developer & Tech Badges)</option>
             </select>
           </div>
 

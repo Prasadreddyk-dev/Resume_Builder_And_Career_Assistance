@@ -12,11 +12,21 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { BuilderPage } from './pages/BuilderPage';
+import { AtsCheckerPage } from './pages/AtsCheckerPage';
+import { InterviewPage } from './pages/InterviewPage';
+import { CareerAssistantPage } from './pages/CareerAssistantPage';
 import { SkeletonCard } from './components/Skeleton';
 
 const MainApp: React.FC = () => {
   const { user, loading } = useAuth();
-  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [activeTab, setActiveTabState] = useState<string>(() => {
+    return localStorage.getItem('resumai_active_tab') || 'dashboard';
+  });
+
+  const setActiveTab = (tab: string) => {
+    setActiveTabState(tab);
+    localStorage.setItem('resumai_active_tab', tab);
+  };
 
   if (loading) {
     return (
@@ -29,7 +39,7 @@ const MainApp: React.FC = () => {
   }
 
   // Routing logic & Protected pages
-  const isProtected = activeTab === 'dashboard' || activeTab === 'builder' || activeTab === 'profile';
+  const isProtected = activeTab === 'dashboard' || activeTab === 'builder' || activeTab === 'profile' || activeTab === 'ats' || activeTab === 'interview' || activeTab === 'assistant';
 
   // If user is not authenticated and trying to access a protected tab, render LoginPage
   if (!user && isProtected) {
@@ -59,6 +69,12 @@ const MainApp: React.FC = () => {
         return <ProfilePage />;
       case 'builder':
         return <BuilderPage setActiveTab={setActiveTab} />;
+      case 'ats':
+        return <AtsCheckerPage setActiveTab={setActiveTab} />;
+      case 'interview':
+        return <InterviewPage setActiveTab={setActiveTab} />;
+      case 'assistant':
+        return <CareerAssistantPage setActiveTab={setActiveTab} />;
       case 'dashboard':
       default:
         return <DashboardPage setActiveTab={setActiveTab} />;

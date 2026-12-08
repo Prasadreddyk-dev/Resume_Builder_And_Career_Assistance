@@ -60,22 +60,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateProfile = async (profileData: Partial<UserProfile>) => {
     if (!user) return;
-    try {
-      const updated = await api.updateProfile(profileData);
-      setUser((prev) => (prev ? { ...prev, profile: updated } : null));
-    } catch {
-      // Fallback local update
-      setUser((prev) => {
-        if (!prev) return null;
-        return {
-          ...prev,
-          profile: {
-            ...prev.profile,
-            ...profileData,
-          } as UserProfile,
-        };
-      });
-    }
+    const updated = await api.updateProfile(profileData);
+    setUser((prev) => (prev ? { ...prev, profile: updated } : null));
   };
 
   return (

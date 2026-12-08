@@ -8,7 +8,7 @@ interface TemplateProps {
 }
 
 export const TechTemplate: React.FC<TemplateProps> = ({ content, styling }) => {
-  const { personalInfo, summary, experience, education, skills, projects, certifications } = content;
+  const { personalInfo, summary, experience, education, skills, projects, certifications, customSections } = content;
   const primaryColor = styling.primaryColor || '#0d9488'; // Teal default
 
   return (
@@ -34,6 +34,8 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, styling }) => {
           {personalInfo.phone && <div className="flex items-center sm:justify-end space-x-1.5"><Phone className="w-3 h-3 text-slate-400" /><span>{personalInfo.phone}</span></div>}
           {personalInfo.location && <div className="flex items-center sm:justify-end space-x-1.5"><MapPin className="w-3 h-3 text-slate-400" /><span>{personalInfo.location}</span></div>}
           {personalInfo.website && <div className="flex items-center sm:justify-end space-x-1.5"><Globe className="w-3 h-3 text-slate-400" /><span>{personalInfo.website}</span></div>}
+          {personalInfo.linkedin && <div className="flex items-center sm:justify-end space-x-1.5"><Globe className="w-3 h-3 text-slate-400" /><span>LinkedIn</span></div>}
+          {personalInfo.github && <div className="flex items-center sm:justify-end space-x-1.5"><Code className="w-3 h-3 text-slate-400" /><span>GitHub</span></div>}
         </div>
       </div>
 
@@ -51,7 +53,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, styling }) => {
               <div className="flex flex-wrap gap-1.5">
                 {skills.map((s, i) => (
                   <span key={i} className="px-2 py-1 bg-slate-100 border border-slate-200 rounded-md text-[11px] font-medium text-slate-800">
-                    {s.name}
+                    {s.name} <span className="text-slate-400 font-normal">({s.level})</span>
                   </span>
                 ))}
               </div>
@@ -70,7 +72,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, styling }) => {
                   <div key={e.id} className="text-xs">
                     <p className="font-bold text-slate-900">{e.degree}</p>
                     <p className="text-slate-600 font-medium" style={{ color: primaryColor }}>{e.institution}</p>
-                    <p className="text-[11px] text-slate-400">{e.startDate} – {e.endDate}</p>
+                    <p className="text-[11px] text-slate-400">{e.startDate} – {e.endDate} {e.gpa ? `• GPA: ${e.gpa}` : ''}</p>
                   </div>
                 ))}
               </div>
@@ -129,11 +131,44 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, styling }) => {
               <div className="space-y-3">
                 {projects.map((p) => (
                   <div key={p.id} className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-xs">{p.title}</h3>
+                    <div className="flex justify-between items-baseline font-bold text-xs">
+                      <h3 className="text-slate-900">{p.title}</h3>
+                      {p.link && <a href={p.link} target="_blank" rel="noreferrer" className="text-[11px] font-normal underline text-teal-600">{p.link}</a>}
+                    </div>
                     <p className="text-[11.5px] text-slate-700 mt-0.5">{p.description}</p>
+                    {p.technologies && p.technologies.length > 0 && (
+                      <p className="text-[10.5px] text-slate-500 mt-1">
+                        <span className="font-semibold text-slate-700">Stack:</span> {p.technologies.join(', ')}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Custom Sections */}
+          {customSections && customSections.length > 0 && (
+            <div className="space-y-4">
+              {customSections.map((cs) => cs.items && cs.items.length > 0 && (
+                <div key={cs.id}>
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3 border-b pb-1">
+                    {cs.title}
+                  </h2>
+                  <div className="space-y-2">
+                    {cs.items.map((item) => (
+                      <div key={item.id} className="text-xs">
+                        <div className="flex justify-between font-bold">
+                          <span>{item.title}</span>
+                          {item.date && <span className="font-normal text-[11px] text-slate-400">{item.date}</span>}
+                        </div>
+                        {item.subtitle && <p className="text-slate-600 font-semibold">{item.subtitle}</p>}
+                        <p className="text-slate-700 mt-0.5">{item.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -141,3 +176,4 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, styling }) => {
     </div>
   );
 };
+

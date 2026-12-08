@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { FileText, Sun, Moon, User as UserIcon, LayoutDashboard, PlusCircle, LogOut, Menu, X } from 'lucide-react';
+import { FileText, Sun, Moon, User as UserIcon, LayoutDashboard, PlusCircle, LogOut, Menu, X, SearchCheck, BrainCircuit, Bot } from 'lucide-react';
 
 interface NavbarProps {
   activeTab?: string;
@@ -61,6 +61,42 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab = 'dashboard', setActi
               >
                 <PlusCircle className="w-4 h-4 shrink-0" />
                 <span>Resume Studio</span>
+              </button>
+
+              <button
+                onClick={() => handleTabClick('ats')}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                  activeTab === 'ats'
+                    ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                }`}
+              >
+                <SearchCheck className="w-4 h-4 shrink-0" />
+                <span>ATS Checker</span>
+              </button>
+
+              <button
+                onClick={() => handleTabClick('interview')}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                  activeTab === 'interview'
+                    ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                }`}
+              >
+                <BrainCircuit className="w-4 h-4 shrink-0 text-indigo-500" />
+                <span>Interview Prep</span>
+              </button>
+
+              <button
+                onClick={() => handleTabClick('assistant')}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                  activeTab === 'assistant'
+                    ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                }`}
+              >
+                <Bot className="w-4 h-4 shrink-0 text-purple-500" />
+                <span>AI Career Assistant</span>
               </button>
 
               <button
@@ -154,6 +190,39 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab = 'dashboard', setActi
           >
             <PlusCircle className="w-4 h-4 shrink-0" />
             <span>Resume Studio</span>
+          </button>
+          <button
+            onClick={() => handleTabClick('ats')}
+            className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-semibold ${
+              activeTab === 'ats'
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <SearchCheck className="w-4 h-4 shrink-0" />
+            <span>ATS Checker</span>
+          </button>
+          <button
+            onClick={() => handleTabClick('interview')}
+            className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-semibold ${
+              activeTab === 'interview'
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <BrainCircuit className="w-4 h-4 shrink-0 text-indigo-500" />
+            <span>Interview Prep</span>
+          </button>
+          <button
+            onClick={() => handleTabClick('assistant')}
+            className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-semibold ${
+              activeTab === 'assistant'
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Bot className="w-4 h-4 shrink-0 text-purple-500" />
+            <span>AI Career Assistant</span>
           </button>
           <button
             onClick={() => handleTabClick('profile')}

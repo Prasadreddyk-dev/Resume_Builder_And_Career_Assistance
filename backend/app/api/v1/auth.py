@@ -11,7 +11,8 @@ router = APIRouter()
 
 @router.post("/register", response_model=Token)
 def register(user_in: UserCreate, db: Session = Depends(get_db)):
-    db_user = db.query(User).filter(User.email == user_in.email).first()
+    clean_email = user_in.email.strip().lower()
+    db_user = db.query(User).filter(User.email == clean_email).first()
     if db_user:
         raise HTTPException(
             status_code=400,
@@ -20,7 +21,7 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)):
     
     hashed_pwd = get_password_hash(user_in.password)
     user = User(
-        email=user_in.email,
+        email=clean_email,
         full_name=user_in.full_name,
         hashed_password=hashed_pwd
     )
@@ -42,7 +43,11 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
-    user = db.query(User).filter(User.email == form_data.username).first()
+    clean_username = form_data.username.strip().lower() if form_data.username else ""
+    user = db.query(User).filter(User.email == clean_username).first()
+    if not user and form_data.username:
+        user = db.query(User).filter(User.email == form_data.username).first()
+
     if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -50,11 +55,25 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
     
+    if not user.profile:
+        profile = UserProfile(user_id=user.id, skills=[], education=[], experience=[], settings={})
+        db.add(profile)
+        db.commit()
+        db.refresh(user)
+
     access_token = create_access_token(subject=user.id)
     return Token(access_token=access_token, token_type="bearer", user=user)
 
 @router.get("/me", response_model=UserResponse)
-def get_me(current_user: User = Depends(get_current_user)):
+def get_me(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if not current_user.profile:
+        profile = UserProfile(user_id=current_user.id, skills=[], education=[], experience=[], settings={})
+        db.add(profile)
+        db.commit()
+        db.refresh(current_user)
     return current_user
 
 @router.post("/forgot-password")

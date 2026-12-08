@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../services/api';
@@ -15,6 +15,18 @@ export const ProfilePage: React.FC = () => {
   const [linkedin, setLinkedin] = useState(user?.profile?.linkedin || '');
   const [summary, setSummary] = useState(user?.profile?.summary || '');
   const [targetRole, setTargetRole] = useState(user?.profile?.target_job_title || '');
+
+  useEffect(() => {
+    if (user?.profile) {
+      setPhone(user.profile.phone || '');
+      setAddress(user.profile.address || '');
+      setWebsite(user.profile.website || '');
+      setGithub(user.profile.github || '');
+      setLinkedin(user.profile.linkedin || '');
+      setSummary(user.profile.summary || '');
+      setTargetRole(user.profile.target_job_title || '');
+    }
+  }, [user]);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');

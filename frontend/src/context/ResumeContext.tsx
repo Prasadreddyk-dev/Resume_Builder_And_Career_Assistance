@@ -1,134 +1,8 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import type { Resume, ResumeContent, StylingConfig, ResumeVersion } from '../types/resume';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import type { Resume, ResumeContent, StylingConfig } from '../types/resume';
 import { api } from '../services/api';
 import { useToast } from './ToastContext';
-
-const DEFAULT_RESUME: Resume = {
-  id: 1,
-  user_id: 1,
-  title: 'Senior Software Engineer Resume',
-  target_role: 'Senior Full-Stack Developer',
-  template_id: 'modern-executive',
-  status: 'draft',
-  completion_percentage: 95,
-  content: {
-    personalInfo: {
-      fullName: 'Alex Rivera',
-      email: 'alex.rivera@example.com',
-      phone: '+1 (555) 890-1234',
-      location: 'Austin, TX',
-      title: 'Senior Software Engineer',
-      website: 'https://alexrivera.dev',
-      github: 'https://github.com/alexrivera',
-      linkedin: 'https://linkedin.com/in/alexrivera',
-      twitter: 'https://twitter.com/alexrivera_dev'
-    },
-    summary: 'Senior Full-Stack Architect with 7+ years of experience architecting high-performance cloud applications, microservices, and React design systems. Expert in TypeScript, Python, FastAPI, PostgreSQL, and scalable frontend architectures.',
-    sectionOrder: ['personalInfo', 'summary', 'experience', 'education', 'skills', 'projects', 'certifications'],
-    experience: [
-      {
-        id: 'exp-1',
-        company: 'Vanguard Tech Solutions',
-        position: 'Lead Full-Stack Engineer',
-        location: 'Austin, TX',
-        startDate: '2021-01',
-        endDate: 'Present',
-        current: true,
-        description: 'Engineered high-throughput FastAPI services processing over 5M API requests daily. Spearheaded frontend React architecture revamp, cutting LCP load time by 45%.'
-      },
-      {
-        id: 'exp-2',
-        company: 'Apex Cloud Systems',
-        position: 'Senior Frontend Developer',
-        location: 'San Francisco, CA',
-        startDate: '2018-06',
-        endDate: '2020-12',
-        current: false,
-        description: 'Developed interactive analytics dashboards with React, Tailwind CSS, and Chart.js. Mentored 4 junior developers and established automated CI/CD pipelines.'
-      }
-    ],
-    education: [
-      {
-        id: 'edu-1',
-        institution: 'University of Texas at Austin',
-        degree: 'M.S. in Computer Science',
-        location: 'Austin, TX',
-        startDate: '2016-08',
-        endDate: '2018-05',
-        gpa: '3.9 / 4.0'
-      }
-    ],
-    skills: [
-      { name: 'TypeScript & React', level: 'Expert' },
-      { name: 'Python & FastAPI', level: 'Expert' },
-      { name: 'PostgreSQL & Redis', level: 'Advanced' },
-      { name: 'Node.js & Express', level: 'Advanced' },
-      { name: 'Docker & AWS', level: 'Intermediate' },
-      { name: 'Tailwind CSS', level: 'Expert' }
-    ],
-    projects: [
-      {
-        id: 'proj-1',
-        title: 'Nexus Data Analytics SaaS',
-        description: 'Real-time telemetry dashboard platform featuring drag-and-drop customizable widgets.',
-        link: 'https://github.com/alexrivera/nexus-saas',
-        technologies: ['React', 'TypeScript', 'FastAPI', 'Tailwind']
-      }
-    ],
-    certifications: [
-      {
-        id: 'cert-1',
-        name: 'AWS Certified Solutions Architect',
-        issuer: 'Amazon Web Services',
-        date: '2023-04'
-      }
-    ],
-    customSections: []
-  },
-  styling: {
-    templateId: 'modern-executive',
-    primaryColor: '#2563eb',
-    fontPairing: 'Inter',
-    fontSize: 'medium',
-    lineSpacing: 'normal',
-    margins: 'normal'
-  },
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-  versions: [
-    {
-      id: 101,
-      resume_id: 1,
-      version_name: 'Initial Working Draft',
-      content: {
-        personalInfo: {
-          fullName: 'Alex Rivera',
-          email: 'alex.rivera@example.com',
-          phone: '+1 (555) 890-1234',
-          location: 'Austin, TX',
-          title: 'Senior Software Engineer'
-        },
-        summary: 'Experienced software engineer focused on web technologies.',
-        sectionOrder: ['personalInfo', 'summary', 'experience', 'education', 'skills'],
-        experience: [],
-        education: [],
-        skills: [],
-        projects: [],
-        certifications: [],
-        customSections: []
-      },
-      styling: {
-        templateId: 'modern-executive',
-        primaryColor: '#2563eb',
-        fontPairing: 'Inter',
-        fontSize: 'medium',
-        lineSpacing: 'normal',
-        margins: 'normal'
-      },
-      created_at: new Date(Date.now() - 86400000).toISOString()
-    }
-  ]
-};
+import { useAuth } from './AuthContext';
 
 interface ResumeContextType {
   resumes: Resume[];
@@ -151,30 +25,47 @@ interface ResumeContextType {
 const ResumeContext = createContext<ResumeContextType | undefined>(undefined);
 
 export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [resumes, setResumes] = useState<Resume[]>([DEFAULT_RESUME]);
-  const [activeResume, setActiveResume] = useState<Resume | null>(DEFAULT_RESUME);
+  const { user } = useAuth();
+  const [resumes, setResumes] = useState<Resume[]>([]);
+  const [activeResume, setActiveResume] = useState<Resume | null>(null);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const [loading, setLoading] = useState<boolean>(false);
   const { showToast } = useToast();
+  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchResumes = useCallback(async () => {
+    if (!api.getToken()) {
+      setResumes([]);
+      setActiveResume(null);
+      return;
+    }
     setLoading(true);
     try {
       const data = await api.getResumes();
-      if (data && data.length > 0) {
-        setResumes(data);
-        setActiveResume((prev) => prev || data[0]);
-      }
-    } catch {
-      console.warn('Backend resumes fetch failed, utilizing local state');
+      setResumes(data || []);
+      setActiveResume((prev) => {
+        if (!data || data.length === 0) return null;
+        if (prev && data.some((r) => r.id === prev.id)) {
+          return data.find((r) => r.id === prev.id) || data[0];
+        }
+        return data[0];
+      });
+    } catch (err) {
+      console.warn('Backend resumes fetch failed:', err);
+      setResumes([]);
+      setActiveResume(null);
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchResumes();
-  }, [fetchResumes]);
+    setResumes([]);
+    setActiveResume(null);
+    if (user) {
+      fetchResumes();
+    }
+  }, [user?.id, fetchResumes]);
 
   const setActiveResumeId = (id: number | null) => {
     if (!id) {
@@ -194,48 +85,37 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setActiveResume(newResume);
       showToast('success', 'Resume Created', `"${title}" is ready for editing.`);
       return newResume;
-    } catch {
-      // Local fallback resume creation
-      const localResume: Resume = {
-        id: Date.now(),
-        user_id: 1,
-        title,
-        target_role: targetRole || 'Software Engineer',
-        template_id: templateId || 'modern-executive',
-        status: 'draft',
-        completion_percentage: 80,
-        content: { ...DEFAULT_RESUME.content },
-        styling: { ...DEFAULT_RESUME.styling, templateId: templateId || 'modern-executive' },
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-      setResumes((prev) => [localResume, ...prev]);
-      setActiveResume(localResume);
-      showToast('success', 'Resume Created', `"${title}" is ready for editing.`);
-      return localResume;
+    } catch (err: any) {
+      showToast('error', 'Creation Failed', err.message || 'Failed to create resume.');
+      throw err;
     }
   };
 
   // Debounced auto save
   const triggerAutoSave = useCallback((updatedResume: Resume) => {
     setSaveStatus('saving');
-    const timer = setTimeout(async () => {
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
+    autoSaveTimerRef.current = setTimeout(async () => {
       try {
-        await api.updateResume(updatedResume.id, {
+        const saved = await api.updateResume(updatedResume.id, {
           title: updatedResume.title,
           target_role: updatedResume.target_role,
           template_id: updatedResume.styling.templateId,
           content: updatedResume.content,
           styling: updatedResume.styling,
         });
+        setActiveResume((prev) => (prev && prev.id === saved.id ? saved : prev));
+        setResumes((prev) => prev.map((r) => (r.id === saved.id ? saved : r)));
         setSaveStatus('saved');
-      } catch {
-        setSaveStatus('saved'); // Local state saved
+      } catch (err: any) {
+        console.error('Failed to save resume:', err);
+        setSaveStatus('error');
+        showToast('error', 'Save Failed', err.message || 'Could not save resume changes to backend.');
       }
-    }, 1000);
-
-    return () => clearTimeout(timer);
-  }, []);
+    }, 600);
+  }, [showToast]);
 
   const updateActiveResumeContent = (newContentPartial: Partial<ResumeContent>) => {
     if (!activeResume) return;
@@ -267,31 +147,34 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const updateResumeMeta = async (id: number, data: Partial<Resume>) => {
+    setSaveStatus('saving');
     try {
-      await api.updateResume(id, data);
-    } catch {
-      console.warn('API update meta fallback');
-    }
-    setResumes((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, ...data, updated_at: new Date().toISOString() } : r))
-    );
-    if (activeResume?.id === id) {
-      setActiveResume((prev) => (prev ? { ...prev, ...data } : null));
+      const updated = await api.updateResume(id, data);
+      setResumes((prev) => prev.map((r) => (r.id === id ? updated : r)));
+      if (activeResume?.id === id) {
+        setActiveResume(updated);
+      }
+      setSaveStatus('saved');
+    } catch (err: any) {
+      setSaveStatus('error');
+      showToast('error', 'Update Failed', err.message || 'Failed to update resume title/role.');
     }
   };
 
   const deleteResume = async (id: number) => {
     try {
       await api.deleteResume(id);
-    } catch {
-      console.warn('Delete resume offline fallback');
+      setResumes((prev) => {
+        const remaining = prev.filter((r) => r.id !== id);
+        if (activeResume?.id === id) {
+          setActiveResume(remaining.length > 0 ? remaining[0] : null);
+        }
+        return remaining;
+      });
+      showToast('info', 'Resume Deleted', 'The resume has been removed.');
+    } catch (err: any) {
+      showToast('error', 'Delete Failed', err.message || 'Failed to delete resume.');
     }
-    setResumes((prev) => prev.filter((r) => r.id !== id));
-    if (activeResume?.id === id) {
-      const remaining = resumes.filter((r) => r.id !== id);
-      setActiveResume(remaining.length > 0 ? remaining[0] : null);
-    }
-    showToast('info', 'Resume Deleted', 'The resume has been removed.');
   };
 
   const duplicateResume = async (id: number): Promise<Resume> => {
@@ -300,18 +183,9 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setResumes((prev) => [copy, ...prev]);
       showToast('success', 'Resume Duplicated', `Created "${copy.title}"`);
       return copy;
-    } catch {
-      const target = resumes.find((r) => r.id === id);
-      const copy: Resume = {
-        ...(target || DEFAULT_RESUME),
-        id: Date.now(),
-        title: `${target?.title || 'Resume'} (Copy)`,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-      setResumes((prev) => [copy, ...prev]);
-      showToast('success', 'Resume Duplicated', `Created "${copy.title}"`);
-      return copy;
+    } catch (err: any) {
+      showToast('error', 'Duplicate Failed', err.message || 'Failed to duplicate resume.');
+      throw err;
     }
   };
 
@@ -324,20 +198,8 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setActiveResume(updated);
       setResumes((prev) => prev.map((r) => (r.id === activeResume.id ? updated : r)));
       showToast('success', 'Version Saved', `Snapshot "${versionName}" created.`);
-    } catch {
-      const localVersion: ResumeVersion = {
-        id: Date.now(),
-        resume_id: activeResume.id,
-        version_name: versionName,
-        content: JSON.parse(JSON.stringify(activeResume.content)),
-        styling: JSON.parse(JSON.stringify(activeResume.styling)),
-        created_at: new Date().toISOString(),
-      };
-      const updatedVersions = [...(activeResume.versions || []), localVersion];
-      const updated = { ...activeResume, versions: updatedVersions };
-      setActiveResume(updated);
-      setResumes((prev) => prev.map((r) => (r.id === activeResume.id ? updated : r)));
-      showToast('success', 'Version Saved', `Snapshot "${versionName}" created.`);
+    } catch (err: any) {
+      showToast('error', 'Snapshot Failed', err.message || 'Failed to save version snapshot.');
     }
   };
 
@@ -348,19 +210,8 @@ export const ResumeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setActiveResume(restored);
       setResumes((prev) => prev.map((r) => (r.id === restored.id ? restored : r)));
       showToast('success', 'Version Restored', 'Resume content reverted to selected version.');
-    } catch {
-      const targetVersion = activeResume.versions?.find((v) => v.id === versionId);
-      if (targetVersion) {
-        const updated: Resume = {
-          ...activeResume,
-          content: JSON.parse(JSON.stringify(targetVersion.content)),
-          styling: JSON.parse(JSON.stringify(targetVersion.styling)),
-          updated_at: new Date().toISOString(),
-        };
-        setActiveResume(updated);
-        setResumes((prev) => prev.map((r) => (r.id === activeResume.id ? updated : r)));
-        showToast('success', 'Version Restored', 'Resume content reverted to selected version.');
-      }
+    } catch (err: any) {
+      showToast('error', 'Restore Failed', err.message || 'Failed to restore version snapshot.');
     }
   };
 

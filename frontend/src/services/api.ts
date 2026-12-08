@@ -1,4 +1,5 @@
-import type { User, UserProfile, Resume, ResumeVersion, TemplateInfo } from '../types/resume';
+import type { User, UserProfile, Resume, ResumeVersion, TemplateInfo, ATSAnalysisResult, InterviewGenerateResponse, InterviewFeedbackResponse } from '../types/resume';
+import type { AssistantChatResponse } from '../types/assistant';
 
 const API_BASE_URL = 'http://127.0.0.1:8000/api/v1';
 
@@ -15,7 +16,10 @@ class ApiService {
   }
 
   getToken(): string | null {
-    return this.token || localStorage.getItem('auth_token');
+    if (this.token !== null) {
+      return this.token;
+    }
+    return localStorage.getItem('auth_token');
   }
 
   private getHeaders() {
@@ -162,6 +166,56 @@ class ApiService {
   async restoreVersion(resumeId: number, versionId: number) {
     return this.request<Resume>(`/resumes/${resumeId}/restore/${versionId}`, {
       method: 'POST',
+    });
+  }
+
+  async analyzeAts(resumeId: number, jobDescription: string, targetRole?: string) {
+    return this.request<ATSAnalysisResult>(`/resumes/${resumeId}/analyze-ats`, {
+      method: 'POST',
+      body: JSON.stringify({
+        job_description: jobDescription,
+        target_role: targetRole,
+      }),
+    });
+  }
+
+  // Interview Generator API
+  async generateInterviewQuestions(resumeId: number, targetRole?: string, difficulty: string = 'Medium') {
+    return this.request<InterviewGenerateResponse>('/interviews/generate', {
+      method: 'POST',
+      body: JSON.stringify({
+        resume_id: resumeId,
+        target_role: targetRole,
+        difficulty: difficulty,
+      }),
+    });
+  }
+
+  // Interview Answer Evaluation API
+  async evaluateInterviewAnswer(params: {
+    question_id?: string;
+    question: string;
+    user_answer: string;
+    category?: string;
+    difficulty?: string;
+    skill_tag?: string;
+    model_answer?: string;
+  }) {
+    return this.request<InterviewFeedbackResponse>('/interviews/evaluate', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    });
+  }
+
+  // AI Career Assistant Chat API
+  async sendAssistantMessage(params: {
+    section: 'resume_career' | 'company_interview' | string;
+    message: string;
+    history?: { role: string; content: string }[];
+  }) {
+    return this.request<AssistantChatResponse>('/assistant/chat', {
+      method: 'POST',
+      body: JSON.stringify(params),
     });
   }
 

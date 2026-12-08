@@ -26,6 +26,7 @@ import {
   Award,
   AlignLeft,
   Sparkles,
+  SearchCheck,
 } from 'lucide-react';
 
 interface BuilderPageProps {
@@ -34,32 +35,36 @@ interface BuilderPageProps {
 
 const TEMPLATE_OPTIONS = [
   {
-    id: 'modern-executive',
-    name: 'Modern Executive',
-    description: 'High-impact layout with indigo and slate accents. Perfect for senior & leadership roles.',
-    badge: 'Popular',
-    bg: 'bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-indigo-950/40',
-  },
-  {
-    id: 'minimalist-standard',
-    name: 'Minimalist Standard',
-    description: 'Clean monochrome single-column format. Engineered for 100% ATS parser compatibility.',
+    id: 'ats-minimal',
+    legacyId: 'minimalist-standard',
+    name: 'ATS Minimal',
+    description: 'Clean single-column layout engineered for 100% ATS parser accuracy and maximum readability.',
     badge: 'ATS Best',
     bg: 'bg-gradient-to-br from-slate-50 to-zinc-100 dark:from-slate-900 dark:to-slate-800',
   },
   {
-    id: 'creative-tech',
-    name: 'Creative Tech',
-    description: 'Modern two-column badge style layout ideal for developers, engineers, and product designers.',
-    badge: 'Tech Standard',
+    id: 'modern-professional',
+    legacyId: 'corporate-classic',
+    name: 'Modern Professional',
+    description: 'Modern corporate layout featuring subtle visual hierarchy, clean line accents, and structured sections.',
+    badge: 'Popular',
+    bg: 'bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-indigo-950/40',
+  },
+  {
+    id: 'executive',
+    legacyId: 'modern-executive',
+    name: 'Executive',
+    description: 'Premium senior & leadership layout with bold header banners and high-impact metric presentation.',
+    badge: 'Leadership',
     bg: 'bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950/40 dark:to-slate-900',
   },
   {
-    id: 'corporate-classic',
-    name: 'Corporate Classic',
-    description: 'Traditional serif typography layout tailored for finance, law, healthcare, and corporate roles.',
-    badge: 'Classic',
-    bg: 'bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-slate-900',
+    id: 'tech-professional',
+    legacyId: 'creative-tech',
+    name: 'Tech Professional',
+    description: 'Developer & engineering-focused layout highlighting technical skill badges, GitHub links, and project tech tags.',
+    badge: 'Tech Choice',
+    bg: 'bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/40 dark:to-slate-900',
   },
 ];
 
@@ -247,7 +252,7 @@ export const BuilderPage: React.FC<BuilderPageProps> = ({ setActiveTab }) => {
         {/* Template Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {TEMPLATE_OPTIONS.map((tmpl) => {
-            const isSelected = styling.templateId === tmpl.id;
+            const isSelected = styling.templateId === tmpl.id || styling.templateId === tmpl.legacyId;
             return (
               <div
                 key={tmpl.id}
@@ -340,6 +345,15 @@ export const BuilderPage: React.FC<BuilderPageProps> = ({ setActiveTab }) => {
             <Save className={`w-3.5 h-3.5 ${saveStatus === 'saving' ? 'animate-spin text-amber-500' : 'text-emerald-500'}`} />
             <span>{saveStatus === 'saving' ? 'Saving...' : 'Saved'}</span>
           </span>
+
+          <button
+            onClick={() => setActiveTab('ats')}
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold flex items-center space-x-2 transition-all shadow-md shadow-purple-500/20 shrink-0"
+            title="Analyze ATS Score against Job Description"
+          >
+            <SearchCheck className="w-4 h-4 shrink-0" />
+            <span>ATS Checker</span>
+          </button>
 
           <button
             onClick={() => setViewMode('templates')}

@@ -145,3 +145,68 @@ export interface TemplateInfo {
   atsScore: number;
   previewBg: string;
 }
+
+export interface FormattingCheckItem {
+  rule: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface ATSAnalysisResult {
+  overall_score: number;
+  keyword_match_score: number;
+  skills_match_score: number;
+  experience_relevance_score: number;
+  education_match_score: number;
+  completeness_score: number;
+  matched_keywords: string[];
+  missing_keywords: string[];
+  missing_skills: string[];
+  formatting_checks: FormattingCheckItem[];
+  actionable_suggestions: string[];
+  analysis_engine: string;
+}
+
+export interface InterviewQuestion {
+  id: string;
+  question: string;
+  category: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard' | string;
+  skill_tag: string;
+  model_answer: string;
+  type?: 'mcq' | 'conceptual' | 'coding' | 'sql_query' | 'scenario' | 'resume_based' | 'practice' | string;
+  options?: string[] | null;
+  correct_answer?: string | null;
+  explanation?: string;
+}
+
+export interface InterviewGenerateResponse {
+  resume_id: number;
+  resume_title: string;
+  target_role: string;
+  difficulty: string;
+  total_questions: number;
+  categories_breakdown: Record<string, number>;
+  questions: InterviewQuestion[];
+  created_at: string;
+}
+
+export interface InterviewFeedbackResponse {
+  verdict: 'Correct' | 'Partially Correct' | 'Incorrect' | string;
+  score: number;
+  correct_points: string[];
+  missing_points: string[];
+  wrong_points: string[];
+  improved_answer: string;
+  what_was_good?: string;
+  what_was_missing?: string;
+  improved_sentence?: string;
+  filler_word_count?: {
+    um: number;
+    uh: number;
+    like: number;
+    total: number;
+  };
+}
+
+

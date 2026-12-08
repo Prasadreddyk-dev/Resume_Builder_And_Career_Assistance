@@ -5,40 +5,40 @@ router = APIRouter()
 
 TEMPLATES_DATA: List[Dict[str, Any]] = [
     {
-        "id": "modern-executive",
-        "name": "Modern Executive",
-        "category": "Professional",
-        "description": "Clean, polished header layout with accent highlights designed for senior tech & executive roles.",
-        "badge": "Popular",
-        "atsScore": 98,
-        "previewBg": "from-blue-600 to-indigo-700"
-    },
-    {
-        "id": "minimalist-standard",
-        "name": "Minimalist Standard",
+        "id": "ats-minimal",
+        "name": "ATS Minimal",
         "category": "ATS Classic",
-        "description": "Monochrome single-column traditional layout optimized for high ATS parser accuracy.",
+        "description": "Clean single-column layout engineered for 100% ATS parser accuracy and crisp readability.",
         "badge": "ATS Best",
         "atsScore": 100,
         "previewBg": "from-slate-700 to-slate-900"
     },
     {
-        "id": "creative-tech",
-        "name": "Creative Tech",
-        "category": "Contemporary",
-        "description": "Modern multi-column design with badge skill callouts and project highlights for software engineers.",
-        "badge": "Trending",
-        "atsScore": 95,
-        "previewBg": "from-teal-500 to-emerald-700"
+        "id": "modern-professional",
+        "name": "Modern Professional",
+        "category": "Corporate",
+        "description": "Modern corporate layout featuring subtle visual hierarchy, clean line accents, and structured sections.",
+        "badge": "Popular",
+        "atsScore": 98,
+        "previewBg": "from-blue-600 to-indigo-700"
     },
     {
-        "id": "corporate-classic",
-        "name": "Corporate Classic",
-        "category": "Traditional",
-        "description": "Formal serif accents with prominent company headers and clear timeline dividers.",
-        "badge": "Classic",
+        "id": "executive",
+        "name": "Executive",
+        "category": "Leadership",
+        "description": "Premium senior layout with bold header banners and high-impact metric presentation.",
+        "badge": "Leadership",
         "atsScore": 96,
-        "previewBg": "from-amber-600 to-yellow-800"
+        "previewBg": "from-purple-600 to-slate-900"
+    },
+    {
+        "id": "tech-professional",
+        "name": "Tech Professional",
+        "category": "Engineering",
+        "description": "Developer & engineering-focused layout highlighting technical skill badges, GitHub links, and project tech tags.",
+        "badge": "Tech Choice",
+        "atsScore": 97,
+        "previewBg": "from-teal-500 to-emerald-700"
     }
 ]
 

@@ -120,8 +120,12 @@ export const MinimalistTemplate: React.FC<TemplateProps> = ({ content, styling }
                 <div className="space-y-2">
                   {projects.map((proj) => (
                     <div key={proj.id} className="text-xs">
-                      <span className="font-bold text-black">{proj.title}:</span>{' '}
-                      <span className="text-slate-800">{proj.description}</span>
+                      <span className="font-bold text-black">{proj.title}</span>
+                      {proj.technologies && proj.technologies.length > 0 && (
+                        <span className="text-slate-600 font-normal"> [{proj.technologies.join(', ')}]</span>
+                      )}
+                      : <span className="text-slate-800">{proj.description}</span>
+                      {proj.link && <span className="text-slate-600 italic"> ({proj.link})</span>}
                     </div>
                   ))}
                 </div>
